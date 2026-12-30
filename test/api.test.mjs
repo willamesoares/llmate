@@ -1,6 +1,7 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { handle, thinkStripper, tokenMatches } from "../netlify/functions/api.mjs";
+import { DATA_USE, MODELS, dataUse } from "../shared/catalog.mjs";
 
 const TOKEN = "test-token-0123456789abcdef";
 const env = { ACCESS_TOKEN: TOKEN, GEMINI_API_KEY: "g", GROQ_API_KEY: "q" };
@@ -431,7 +432,7 @@ test("groq qwen asks for hidden reasoning", async () => {
 
 test("a leading <think> block is dropped, even split across chunks", async () => {
   mockFetch(() => sse([grq("\n<thi"), grq("nk>let me see"), grq("... ok</th"), grq("ink>\n\nThe answer"), grq(" is 4. <think> stays")]));
-  const evs = await events(await handle(chat("cloudflare", undefined, { model: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b" }), cfEnv));
+  const evs = await events(await handle(chat("cloudflare", undefined, { model: "@cf/zai-org/glm-4.7-flash" }), cfEnv));
   assert.equal(textOf(evs), "The answer is 4. <think> stays");
 });
 
@@ -447,4 +448,21 @@ test("Cloudflare daily allocation errors are classified", async () => {
   const cf = await (await handle(chat("cloudflare"), cfEnv)).json();
   assert.equal(cf.quota.kind, "daily");
   assert.match(cf.error, /^Cloudflare HTTP 429: you have used up your daily free allocation/);
+});
+
+// ---- Data-use labels ----
+
+test("every provider says how it uses chats, and per-model notes match real models", () => {
+  assert.deepEqual(Object.keys(DATA_USE), Object.keys(MODELS));
+  for (const [provider, use] of Object.entries(DATA_USE)) {
+    for (const u of [use, ...Object.values(use.models || {})]) {
+      assert.ok(["yes", "no", "unclear"].includes(u.reuse), provider);
+      assert.ok(u.label && u.summary, provider);
+    }
+    assert.match(use.source, /^https:\/\//);
+    for (const id of Object.keys(use.models || {})) assert.ok(MODELS[provider].some((m) => m.id === id), id);
+  }
+  assert.equal(dataUse("gemini", "gemini-3.5-flash").reuse, "yes");
+  assert.equal(dataUse("groq", "openai/gpt-oss-20b").reuse, "no");
+  assert.equal(dataUse("groq", "qwen/qwen3.8-27b").reuse, "unclear");
 });

@@ -2,8 +2,9 @@ import { useState, type FormEvent } from "react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { DotPattern } from "@/components/ui/dot-pattern"
 import { MagicCard } from "@/components/ui/magic-card"
-import { ArrowRight, Key } from "@/components/icons"
-import { store, verify, type Model } from "@/lib/api"
+import { ArrowRight, GitHub, Key } from "@/components/icons"
+import { Providers } from "@/components/Providers"
+import { REPO_URL, store, verify, type Model } from "@/lib/api"
 
 export function Login({ message, onSuccess }: { message?: string; onSuccess: (models: Model[]) => void }) {
   const [token, setToken] = useState("")
@@ -30,7 +31,7 @@ export function Login({ message, onSuccess }: { message?: string; onSuccess: (mo
   return (
     <main className="relative grid min-h-full place-items-center overflow-hidden px-4 py-10">
       {/* Sized box so the dot grid stays small (one SVG circle per dot). */}
-      <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 size-[880px] -translate-x-1/2 -translate-y-1/2">
+      <div aria-hidden className="pointer-events-none absolute top-[-200px] left-1/2 size-[880px] -translate-x-1/2">
         <DotPattern
           width={22}
           height={22}
@@ -38,7 +39,8 @@ export function Login({ message, onSuccess }: { message?: string; onSuccess: (mo
           className="text-line-strong [mask-image:radial-gradient(420px_circle_at_center,white,transparent)]"
         />
       </div>
-      <BlurFade direction="up" offset={10} duration={0.5} className="relative w-full max-w-[380px]">
+      <div className="relative grid w-full justify-items-center gap-8">
+      <BlurFade direction="up" offset={10} duration={0.5} className="w-full max-w-[380px]">
         <MagicCard
           className="rounded-2xl shadow-[0_1px_0_0_var(--line),0_24px_48px_-24px_rgb(28_26_23/0.25)]"
           gradientSize={260}
@@ -50,7 +52,7 @@ export function Login({ message, onSuccess }: { message?: string; onSuccess: (mo
           <form onSubmit={submit} autoComplete="off" className="grid gap-5 p-7 sm:p-8">
             <div className="grid gap-1.5">
               <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-muted uppercase">
-                Private · token only
+                Self-hosted · token only
               </span>
               <h1 className="font-display text-[40px] leading-none">
                 LLM<span className="text-ember">ate</span>
@@ -85,6 +87,17 @@ export function Login({ message, onSuccess }: { message?: string; onSuccess: (mo
           </form>
         </MagicCard>
       </BlurFade>
+      <Providers />
+      <a
+        href={REPO_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[14px] text-muted transition-colors hover:text-ink"
+      >
+        <GitHub />
+        Source code on GitHub
+      </a>
+      </div>
     </main>
   )
 }

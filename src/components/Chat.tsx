@@ -4,9 +4,10 @@ import { AnimatedShinyText } from "@/components/ui/animated-shiny-text"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { BorderBeam } from "@/components/ui/border-beam"
 import { History } from "@/components/History"
-import { ArrowUp, Check, ChevronDown, Gauge, LogOut, PanelLeft, Plus } from "@/components/icons"
-import { effortLabel, effortOptions, findModel, label, modelKey, quotaMessage, readStream, store, type Model } from "@/lib/api"
+import { Alert, ArrowUp, Check, ChevronDown, Gauge, LogOut, PanelLeft, Plus } from "@/components/icons"
+import { effortLabel, effortOptions, findModel, groupLabel, label, modelKey, quotaMessage, readStream, store, type Model } from "@/lib/api"
 import { chats, newChatId, Unauthorized, type ChatSummary, type SavedMessage } from "@/lib/chats"
+import { dataUse } from "../../shared/catalog.mjs"
 import { renderMarkdown } from "@/lib/markdown"
 import { cn } from "@/lib/utils"
 
@@ -394,7 +395,7 @@ function ModelPicker({ models, value, onChange, disabled }: {
         className={cn("absolute inset-0 size-full appearance-none opacity-0 [color-scheme:light_dark]", disabled ? "cursor-default" : "cursor-pointer")}
       >
         {groups.map((g) => (
-          <optgroup key={g.provider} label={label(g.provider)}>
+          <optgroup key={g.provider} label={groupLabel(g.provider)}>
             {g.items.map((m) => (
               <option key={modelKey(m)} value={modelKey(m)}>{m.label}</option>
             ))}
@@ -517,6 +518,7 @@ function EffortPicker({ model, value, onChange, disabled }: {
 }
 
 function EmptyState({ model }: { model?: Model }) {
+  const data = model && dataUse(model.provider, model.id)
   return (
     <BlurFade direction="up" offset={10} duration={0.5} className="mt-[16vh] text-center">
       <h2 className="font-display text-[clamp(30px,6vw,44px)] leading-[1.1]">
@@ -525,6 +527,12 @@ function EmptyState({ model }: { model?: Model }) {
       <p className="mt-3 text-[15px] text-muted">
         {model ? <>Replies come from {model.label} on {label(model.provider)}. Switch models any time, even mid-chat.</> : "No provider is configured on the server."}
       </p>
+      {data && data.reuse !== "no" && (
+        <p className="mx-auto mt-5 flex max-w-[480px] items-start gap-2.5 rounded-xl border border-warn/40 bg-warn/10 px-3.5 py-2.5 text-left text-[14px] leading-normal">
+          <Alert className="mt-0.5 shrink-0 text-warn" />
+          <span>{data.summary}</span>
+        </p>
+      )}
     </BlurFade>
   )
 }

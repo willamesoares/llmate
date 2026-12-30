@@ -2,7 +2,12 @@
   "name": "llmate",
   "private": true,
   "type": "module",
-  "description": "Private, token-gated LLM chat on Netlify (Gemini or Groq free tier, chosen per chat).",
+  "description": "Self-hosted, token-gated LLM chat on Netlify, using free Gemini, Groq and Cloudflare Workers AI models.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/willamesoares/llmate.git"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

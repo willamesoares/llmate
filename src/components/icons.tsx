@@ -41,3 +41,9 @@ export const Trash = (p: SVGProps<SVGSVGElement>) => (
 export const X = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
 )
+export const Alert = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M12 4 2.8 19.5h18.4Z" /><path d="M12 10v4.5" /><path d="M12 17.2v.1" /></svg>
+)
+export const GitHub = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M9 19c-4.5 1.4-4.5-2.3-6.3-2.8M15.3 21.5v-3.4a3 3 0 0 0-.8-2.3c2.8-.3 5.7-1.4 5.7-6.2a4.8 4.8 0 0 0-1.3-3.3 4.5 4.5 0 0 0-.1-3.3s-1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.6 2.7 5.5 3 5.5 3a4.5 4.5 0 0 0-.1 3.3 4.8 4.8 0 0 0-1.3 3.4c0 4.7 2.9 5.8 5.7 6.1a3 3 0 0 0-.8 2.3v3.4" /></svg>
+)

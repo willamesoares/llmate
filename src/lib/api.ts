@@ -1,3 +1,7 @@
+import { dataUse } from "../../shared/catalog.mjs"
+
+export const REPO_URL = "https://github.com/willamesoares/llmate"
+
 export type Provider = string
 
 export const LABELS: Record<string, string> = { gemini: "Gemini", groq: "Groq", cloudflare: "Cloudflare" }
@@ -13,6 +17,9 @@ export type Model = {
 export const modelKey = (m: { provider: string; id: string }) => m.provider + ":" + m.id
 export const findModel = (models: Model[], provider?: string | null, id?: string | null) =>
   models.find((m) => m.provider === provider && m.id === id)
+
+// A provider's name in the model list, flagged when it may reuse chats.
+export const groupLabel = (p: string) => label(p) + (dataUse(p)?.reuse === "yes" ? " (may use your chats)" : "")
 
 const TOKEN_KEY = "llmate.token"
 const MODEL_KEY = "llmate.model" // provider:model

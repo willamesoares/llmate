@@ -2,6 +2,7 @@
 // Every request must carry "Authorization: Bearer <ACCESS_TOKEN>".
 import { createHash, timingSafeEqual } from "node:crypto";
 import { getStore } from "@netlify/blobs";
+import { MODELS } from "../../shared/catalog.mjs";
 
 const MAX_MESSAGES = 40; // history turns sent upstream
 const MAX_CHARS = 32_000; // total characters across the history
@@ -151,7 +152,7 @@ async function openGemini(model, messages, system, env, timer, effort) {
   return { model, pieces: pieces() };
 }
 
-// Some open models (DeepSeek R1 distills, Qwen) write their reasoning into the
+// Some open models write their reasoning into the
 // reply itself, wrapped in <think>...</think>. Drop a leading think block so
 // only the answer is shown, the same as for models that stream it separately.
 export function thinkStripper() {
@@ -228,44 +229,6 @@ const PROVIDERS = {
   gemini: { keys: ["GEMINI_API_KEY"], open: openGemini },
   groq: { keys: ["GROQ_API_KEY"], open: openGroq },
   cloudflare: { keys: ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"], open: openCloudflare },
-};
-
-// The models offered for each provider, all on its free tier (as of November
-// 2026). The first one is the provider's default. "effort" lists the levels a
-// model takes and the one picked by default; models without it get none.
-// Gemini 3.x takes a thinking level; the others take a reasoning effort.
-const GEMINI_LEVELS = ["minimal", "low", "medium", "high"];
-const GPT_OSS = { levels: ["low", "medium", "high"], default: "medium" };
-export const MODELS = {
-  gemini: [
-    { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite", effort: { levels: GEMINI_LEVELS, default: "minimal" } },
-    { id: "gemini-3.5-flash", label: "Gemini 3.5 Flash" },
-    { id: "gemini-3-flash-preview", label: "Gemini 3 Flash (preview)", effort: { levels: GEMINI_LEVELS, default: "high" } },
-    { id: "gemini-3.1-flash-lite", label: "Gemini 3.1 Flash-Lite" },
-  ],
-  groq: [
-    { id: "openai/gpt-oss-120b", label: "GPT-OSS 120B", effort: GPT_OSS },
-    { id: "openai/gpt-oss-20b", label: "GPT-OSS 20B", effort: GPT_OSS },
-    // Groq returns Qwen's reasoning inside the reply unless told to hide it.
-    { id: "qwen/qwen3.8-27b", label: "Qwen 3.8 27B (preview)", extra: { reasoning_format: "hidden" } },
-  ],
-  cloudflare: [
-    { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", label: "Llama 3.3 70B" },
-    { id: "@cf/meta/llama-4-scout-17b-16e-instruct", label: "Llama 4 Scout 17B" },
-    { id: "@cf/meta/llama-3.1-8b-instruct-fp8-fast", label: "Llama 3.1 8B" },
-    { id: "@cf/openai/gpt-oss-120b", label: "GPT-OSS 120B", effort: GPT_OSS },
-    { id: "@cf/openai/gpt-oss-20b", label: "GPT-OSS 20B", effort: GPT_OSS },
-    { id: "@cf/qwen/qwen3.8-27b", label: "Qwen 3.8 27B", effort: { levels: ["low", "medium", "xhigh"], default: "low" } },
-    { id: "@cf/qwen/qwen3-30b-a3b-fp8", label: "Qwen3 30B" },
-    { id: "@cf/qwen/qwen2.5-coder-32b-instruct", label: "Qwen 2.5 Coder 32B" },
-    { id: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b", label: "DeepSeek R1 Distill 32B" },
-    { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", label: "Mistral Small 3.1 24B" },
-    { id: "@cf/google/gemma-4-26b-a4b-it", label: "Gemma 4 26B" },
-    { id: "@cf/zai-org/glm-4.7-flash", label: "GLM 4.7 Flash" },
-    { id: "@cf/nvidia/nemotron-3-120b-a12b", label: "Nemotron 3 120B" },
-    { id: "@cf/ibm-granite/granite-4.0-h-micro", label: "Granite 4.0 Micro" },
-    { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", label: "SEA-LION v4 27B" },
-  ],
 };
 
 export const findModel = (provider, id) =>

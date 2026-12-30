@@ -19,3 +19,12 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Labels for the form shown by the "Deploy to Netlify" button. These are hints
+# only, not values. Providers left blank are simply not offered.
+[template.environment]
+  ACCESS_TOKEN = "Your login token: a long random string you make up (at least 16 characters, 32+ is better)"
+  GEMINI_API_KEY = "Google Gemini API key (optional, but set at least one provider)"
+  GROQ_API_KEY = "Groq API key (optional)"
+  CLOUDFLARE_ACCOUNT_ID = "Cloudflare account ID (optional, needs the token below too)"
+  CLOUDFLARE_API_TOKEN = "Cloudflare Workers AI API token (optional)"

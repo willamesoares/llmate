@@ -21,6 +21,7 @@
   --user-bubble: #ebe5d8;
   --code: #ece7dc;
   --danger: #b42318;
+  --warn: #8a5300;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -36,6 +37,7 @@
     --user-bubble: #26241f;
     --code: #1f1e1b;
     --danger: #f97066;
+    --warn: #f2b45c;
   }
 }
 
@@ -61,6 +63,7 @@
   --color-user: var(--user-bubble);
   --color-code: var(--code);
   --color-danger: var(--danger);
+  --color-warn: var(--warn);
 
   --animate-shiny-text: shiny-text 2.4s infinite;
   @keyframes shiny-text {
